@@ -1,0 +1,20 @@
+# MBot Classic PID Configuration
+# Wheel velocity loop (error in rad/s of the wheel, output is a PWM duty correction).
+# Tuned with step_cmd_test.py (0.5 m/s step): the calibrated feedforward gets the wheel
+# close to the target, the PI term removes the remaining steady-state error and the
+# left/right mismatch that makes the robot curve. No D term: the encoder velocity is
+# noisy and the PWM low-pass filter already smooths the output.
+
+mbot_control_node:
+  ros__parameters:
+    left_wheel.kp: 0.05
+    left_wheel.ki: 0.5
+    left_wheel.kd: 0.0
+    left_wheel.tf: 0.05
+
+    right_wheel.kp: 0.05
+    right_wheel.ki: 0.5
+    right_wheel.kd: 0.0
+    right_wheel.tf: 0.05
+
+    control_mode: 2  # 0=FF only, 1=PID only, 2=FF+PID

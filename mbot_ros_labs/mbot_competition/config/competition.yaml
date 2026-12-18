@@ -1,0 +1,51 @@
+# Parameters for the competition mission nodes (loaded by the launch files).
+# Distances in meters, angles in radians.
+
+patrol_node:
+  ros__parameters:
+    tags_file: "~/mbot_ros_labs/src/mbot_competition/tags/tags.yaml"
+    tag_frame_prefix: "tag_"
+    approach_distance: 0.30     # stop this far in front of a tag (rule: < 0.50 m)
+    max_view_distance: 0.50
+    spin_speed: 1.2
+    return_home: true
+    initial_pose: [0.0, 0.0, 0.0]
+    localize_timeout: 60.0
+    nav_timeout: 90.0
+
+tag_mapper:
+  ros__parameters:
+    output: "~/mbot_ros_labs/src/mbot_competition/tags/tags.yaml"
+    tag_frame_prefix: "tag_"
+    tag_ids: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    max_range: 1.0
+    merge_radius: 0.25
+
+warehouse_node:
+  ros__parameters:
+    tags_file: "~/mbot_ros_labs/src/mbot_competition/tags/tags.yaml"
+    tag_frame_prefix: "tag_"
+    pairs: [1, 3, 5, 7]
+    red_zone: [0.0, 0.0, 0.8]   # x, y, radius of the red start area (map frame)
+    initial_pose: [0.0, 0.0, 0.0]
+    pre_grasp_distance: 0.45
+    insert_distance: 0.13       # tag distance ahead of base_footprint with the fork fully in
+    pre_place_distance: 0.50
+    place_distance: 0.16
+    approach_speed: 0.06
+    backoff_distance: 0.30
+    nav_timeout: 90.0
+
+forklift_node:
+  ros__parameters:
+    servo_id: 1
+    port: "/dev/ttyAMA0"
+    speed: 150
+    tolerance: 20
+    # Calibrate on the robot (mbot_servo_lib/tests/position_degrees.py)
+    positions:
+      down: 1000
+      carry: 1400
+      stack: 2600
+      release: 2300
+    dry_run: false
