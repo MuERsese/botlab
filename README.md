@@ -1,6 +1,23 @@
-# Botlab (ROB 550): MBot Classic autonomy stack
+# MBot Autonomy Stack
 
-Code for the ROB 550 Botlab checkpoints and competition, written for the MBot Classic: Raspberry Pi 5, Pico with micro-ROS firmware, RPLidar A1 and a camera. The stack runs on ROS 2 Jazzy.
+A ROS 2 Jazzy autonomy stack for the MBot Classic, connecting wheel control and odometry with mapping, localization, planning, exploration and task execution.
+
+![MBot navigating an obstacle course during a speed run](https://raw.githubusercontent.com/MuERsese/botlab/main/speed-run.gif)
+
+*Speed run — an excerpt from the robot navigating around obstacles.*
+
+![MBot navigating an obstacle course during an accuracy run](https://raw.githubusercontent.com/MuERsese/botlab/main/accuracy-run.gif)
+
+*Accuracy run — an excerpt from the robot navigating the course.*
+
+
+**Platform:** Raspberry Pi 5, Pico with micro-ROS firmware, RPLidar A1 and camera.
+
+**Capabilities:** rotate-translate-rotate and pure pursuit control; gyro-assisted odometry; occupancy-grid mapping and Monte Carlo localization; path planning and frontier exploration; autonomous missions.
+
+Developed for ROB 550 Botlab.
+
+## Repository layout
 
 | Folder | Contents |
 |---|---|
@@ -11,7 +28,7 @@ Code for the ROB 550 Botlab checkpoints and competition, written for the MBot Cl
 | `mbot_ros2_ws/` | Bringup, robot description, lidar/camera drivers, AprilTag pipeline |
 | `mbot_servo_lib/` | Dynamixel servo library used by the forklift |
 
-## Checkpoint 1: Motion control and odometry
+## Motion control and odometry
 
 - **RTR controller** (`mbot_nav/src/controllers/rtr_controller.cpp`). A state machine that rotates to the target, translates, then rotates to the final heading. It uses PID on distance, heading and along-track progress, and limits speed and acceleration. Intermediate waypoints skip the final rotation, so the robot moves through a path smoothly.
 - **Pure pursuit** (`pure_pursuit_controller.cpp`). Finds the lookahead point by intersecting the lookahead circle with the path segments, steers by curvature `2y/L²`, and slows down for tight turns and near the goal. Select it with `controller:=pure_pursuit`.
@@ -26,7 +43,7 @@ ros2 run mbot_nav controller_node --ros-args -p controller:=rtr
 ros2 run mbot_nav path_publisher --ros-args -p path:=checkpoint1
 ```
 
-## Checkpoint 2: SLAM
+## Mapping and localization
 
 - **Mapping** (`mbot_slam/src/common/mapping.cpp`). Log-odds occupancy grid with clamped hit/miss updates and Bresenham ray tracing in all octants.
 - **Scan deskewing** (`moving_laser_scan.cpp`). Interpolates the ray origin and heading between the poses at the start and end of the scan.
@@ -43,7 +60,7 @@ ros2 launch mbot_nav navigation.launch.py map_name:=maze1      # localization + 
 ros2 topic pub --once /global_localization std_msgs/msg/Empty  # relocalize from an unknown pose
 ```
 
-## Checkpoint 3: Planning and exploration
+## Planning and exploration
 
 - **Obstacle distance grid** (`obstacle_distance_grid.cpp`). Brushfire pass that propagates the nearest obstacle to every cell.
 - **A\*** (`planners/astar_planner.cpp`):
@@ -73,13 +90,13 @@ Offline checks on the provided maze maps (desktop CPU):
 | MCL tracking | 2 cm error, where raw odometry drifted 26 cm |
 | Global localization | converged within 2 cm |
 
-## Checkpoint 4: Camera calibration and AprilTags
+## Vision and AprilTags
 
 Camera calibration is done with the course calibration tool. `mbot_vision/config/tags_custom48h12.yaml` configures the AprilTag pipeline (`apriltag.launch.py`) and names the tag frames `tag_<id>`.
 
-## Competition (`mbot_ros_labs/mbot_competition`)
+## Autonomous missions (`mbot_ros_labs/mbot_competition`)
 
-### Event 1: Competition runs
+### Accuracy and speed runs
 
 SLAM plus the controller, following the Checkpoint 1 path from Start to End and back to Start.
 
@@ -88,7 +105,7 @@ ros2 launch mbot_competition event1.launch.py run:=accuracy    # 0.25 m/s
 ros2 launch mbot_competition event1.launch.py run:=speed       # 0.8 m/s, 3 rad/s
 ```
 
-### Event 2: Factory patrol
+### Factory patrol
 
 - **Level 1**: explore and return to the start. `tag_mapper` records each AprilTag's position and face direction in the map frame (`tags/tags.yaml`), and the map is saved when exploration completes.
 - **Level 2**: start from the known pose and visit the tags in ascending ID order. At each tag the robot stops about 0.30 m in front of it, checks that the tag is in view and closer than 50 cm, spins 360°, and finally returns to the start.
@@ -100,7 +117,7 @@ ros2 launch mbot_competition event2_patrol.launch.py map_name:=event2 level:=2
 ros2 launch mbot_competition event2_patrol.launch.py map_name:=event2 level:=3
 ```
 
-### Event 3: Warehouse
+### Warehouse manipulation
 
 - `forklift_node` wraps the Dynamixel fork servo. Its named positions are `down`, `carry`, `stack` and `release`; calibrate them in `config/competition.yaml`.
 - `warehouse_node` handles each crate pair (1-2, 3-4, 5-6, 7-8):
