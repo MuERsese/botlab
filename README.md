@@ -2,20 +2,23 @@
 
 A ROS 2 Jazzy autonomy stack for the MBot Classic, connecting wheel control and odometry with mapping, localization, planning, exploration and task execution.
 
-![MBot navigating an obstacle course during a speed run](https://raw.githubusercontent.com/MuERsese/botlab/main/speed-run.gif)
+## Competition footage
 
-*Speed run — an excerpt from the robot navigating around obstacles.*
+| Competition course | Competition maze |
+| :---: | :---: |
+| <img src="competition-course.gif" alt="MBot on the competition course" width="320" height="180"> | <img src="competition-maze.gif" alt="MBot in the competition maze" width="320" height="180"> |
 
-![MBot navigating an obstacle course during an accuracy run](https://raw.githubusercontent.com/MuERsese/botlab/main/accuracy-run.gif)
+## Speed and accuracy runs
 
-*Accuracy run — an excerpt from the robot navigating the course.*
-
+| Speed run | Accuracy run |
+| :---: | :---: |
+| <img src="speed-run.gif" alt="MBot navigating an obstacle course during a speed run" width="320" height="180"> | <img src="accuracy-run.gif" alt="MBot navigating an obstacle course during an accuracy run" width="320" height="180"> |
 
 **Platform:** Raspberry Pi 5, Pico with micro-ROS firmware, RPLidar A1 and camera.
 
 **Capabilities:** rotate-translate-rotate and pure pursuit control; gyro-assisted odometry; occupancy-grid mapping and Monte Carlo localization; path planning and frontier exploration; autonomous missions.
 
-Developed for ROB 550 Botlab.
+Developed for the ROB 550 Botlab competition.
 
 ## Repository layout
 
